@@ -1,6 +1,5 @@
 package bot.service.configuration
 
-import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
 
 object ConfigurationService {
@@ -19,7 +18,7 @@ object ConfigurationService {
     )
 
     fun validateEnvironmentVariables() {
-        val missingMandatoryVariables = MANDATORY_VARIABLES.filter { StringUtils.isBlank(getEnvironmentVariable(it)) }
+        val missingMandatoryVariables = MANDATORY_VARIABLES.filter { getEnvironmentVariable(it).isNullOrBlank() }
         if (missingMandatoryVariables.isNotEmpty()) {
             throw IllegalStateException("Missing mandatory environment variables: $missingMandatoryVariables")
         }

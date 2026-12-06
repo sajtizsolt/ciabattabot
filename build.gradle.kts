@@ -1,7 +1,5 @@
-@Suppress("DSL_SCOPE_VIOLATION")
 plugins {
     application
-    java
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.gradleup.shadow)
 }
@@ -11,8 +9,9 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.apache.commons.lang3)
-    implementation(libs.discord.api)
+    implementation(libs.discord.api) {
+        exclude(module = "opus-java")
+    }
     implementation(libs.lavalink.youtube.v2)
     implementation(libs.lavaplayer)
     implementation(libs.libdave.adapter.jda)
@@ -21,9 +20,9 @@ dependencies {
     runtimeOnly(libs.libdave.natives.linux.arm64)
     runtimeOnly(libs.libdave.natives.win)
     runtimeOnly(libs.libdave.natives.darwin)
-    implementation(libs.logback.classic)
-    implementation(libs.logback.core)
-    implementation(libs.logstash.logback.encoder)
+    implementation(libs.slf4j.api)
+    runtimeOnly(libs.logback.classic)
+    runtimeOnly(libs.logstash.logback.encoder)
 
     testImplementation(libs.junit.jupiter.api)
     testImplementation(libs.mockk)
@@ -41,8 +40,10 @@ tasks {
         useJUnitPlatform()
     }
 
-    withType(JavaCompile::class) {
-        options.encoding = "UTF-8"
+    shadowJar {
+        filesMatching("META-INF/*.kotlin_module") {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
     }
 
     register<Exec>("dockerComposeUp") {
