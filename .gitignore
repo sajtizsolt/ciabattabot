@@ -11,3 +11,5 @@ out/
 
 # CiabattaBot
 /src/main/resources/config/ConfigurationKeys.properties
+.env
+.env.*

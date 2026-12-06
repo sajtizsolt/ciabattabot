@@ -1,9 +1,15 @@
 services:
   ciabattabot:
     image: ciabattabot:latest
+    restart: unless-stopped
     build:
       dockerfile: Dockerfile
       context: .
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       JAVA_OPTS: "-Xmx512m"
       CIABATTA_BOT_COMMAND_PREFIX:

@@ -25,7 +25,8 @@ lavalink-youtube-v2 = { module = "dev.lavalink.youtube:v2", version.ref = "laval
 lavaplayer = { module = "dev.arbjerg:lavaplayer", version.ref = "lavaplayer-version" }
 libdave-adapter-jda = { module = "moe.kyokobot.libdave:adapter-jda", version.ref = "libdave-version" }
 libdave-impl-jni = { module = "moe.kyokobot.libdave:impl-jni", version.ref = "libdave-version" }
-libdave-natives-linux = { module = "moe.kyokobot.libdave:natives-linux-x86-64", version.ref = "libdave-version" }
+libdave-natives-linux-amd64 = { module = "moe.kyokobot.libdave:natives-linux-x86-64", version.ref = "libdave-version" }
+libdave-natives-linux-arm64 = { module = "moe.kyokobot.libdave:natives-linux-aarch64", version.ref = "libdave-version" }
 libdave-natives-win = { module = "moe.kyokobot.libdave:natives-win-x86-64", version.ref = "libdave-version" }
 libdave-natives-darwin = { module = "moe.kyokobot.libdave:natives-darwin", version.ref = "libdave-version" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback-version" }

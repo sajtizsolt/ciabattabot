@@ -1,2 +1,20 @@
+# Git
+.git
+
+# Local environment secrets
+.env
+.env.*
+
+# Gradle & Kotlin
+.gradle
+.kotlin
+build
+out
+
 # IntelliJ IDEA
 .idea
+
+# Docker & docs
+Dockerfile
+docker-compose.yml
+README.md

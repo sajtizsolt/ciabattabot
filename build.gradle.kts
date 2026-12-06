@@ -17,7 +17,8 @@ dependencies {
     implementation(libs.lavaplayer)
     implementation(libs.libdave.adapter.jda)
     implementation(libs.libdave.impl.jni)
-    runtimeOnly(libs.libdave.natives.linux)
+    runtimeOnly(libs.libdave.natives.linux.amd64)
+    runtimeOnly(libs.libdave.natives.linux.arm64)
     runtimeOnly(libs.libdave.natives.win)
     runtimeOnly(libs.libdave.natives.darwin)
     implementation(libs.logback.classic)
@@ -45,20 +46,15 @@ tasks {
     }
 
     register<Exec>("dockerComposeUp") {
-        val ciabattaBotCommandPrefix = project.findProperty("ciabattaBotCommandPrefix")?.toString() ?: "!"
-        val ciabattaBotDiscordBotToken = project.findProperty("ciabattaBotDiscordBotToken")?.toString() ?: ""
-        val ciabattaBotYoutubeOauthRefreshToken = project.findProperty("ciabattaBotYoutubeOauthRefreshToken")?.toString() ?: ""
-        val ciabattaBotEnableYoutubeOauth = project.findProperty("ciabattaBotEnableYoutubeOauth")?.toString() ?: "false"
         group = "docker"
         description = "Starts the docker-compose.yml file"
-        environment(
-            mapOf(
-                "CIABATTA_BOT_COMMAND_PREFIX" to ciabattaBotCommandPrefix,
-                "CIABATTA_BOT_DISCORD_BOT_TOKEN" to ciabattaBotDiscordBotToken,
-                "CIABATTA_BOT_YOUTUBE_OAUTH_REFRESH_TOKEN" to ciabattaBotYoutubeOauthRefreshToken,
-                "CIABATTA_BOT_ENABLE_YOUTUBE_OAUTH" to ciabattaBotEnableYoutubeOauth,
-            )
-        )
+        val envOverrides = mapOf(
+            "CIABATTA_BOT_COMMAND_PREFIX" to project.findProperty("ciabattaBotCommandPrefix")?.toString(),
+            "CIABATTA_BOT_DISCORD_BOT_TOKEN" to project.findProperty("ciabattaBotDiscordBotToken")?.toString(),
+            "CIABATTA_BOT_YOUTUBE_OAUTH_REFRESH_TOKEN" to project.findProperty("ciabattaBotYoutubeOauthRefreshToken")?.toString(),
+            "CIABATTA_BOT_ENABLE_YOUTUBE_OAUTH" to project.findProperty("ciabattaBotEnableYoutubeOauth")?.toString(),
+        ).filterValues { it != null }
+        environment(envOverrides)
         commandLine("docker", "compose", "-f", "${project.rootDir}/docker-compose.yml", "up", "-d", "--build")
     }
 }
