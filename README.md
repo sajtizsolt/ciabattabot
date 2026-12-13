@@ -2,7 +2,7 @@
 
 CiabattaBot is a simple open-source Discord bot running on the JVM, implemented
 using [Java Discord API (JDA)](https://github.com/DV8FromTheWorld/JDA)
-and [LavaPlayer (fork)](https://github.com/Walkyst/lavaplayer-fork).
+and [LavaPlayer (fork)](https://github.com/lavalink-devs/lavaplayer).
 The bot provides features that allow server members to play audio in voice channels.
 
 ## Used technologies
@@ -11,6 +11,22 @@ The bot provides features that allow server members to play audio in voice chann
 - Java 25
 - Kotlin
 - Docker
+
+## Discord Intents & Permissions
+
+**Gateway Intents** (in the [Discord Developer Portal](https://discord.com/developers/applications) under **Bot → Privileged Gateway Intents**, enable **Message Content Intent** only):
+
+- `GUILD_MESSAGES` — receive command messages in server text channels
+- `MESSAGE_CONTENT` *(privileged)* — read raw message content for prefix commands
+- `GUILD_VOICE_STATES` — detect active voice channels and manage voice connections
+
+**Bot Permissions** (OAuth2 scope: `bot`, permissions integer: `3146752`):
+
+- `View Channels` — see text and voice channels
+- `Connect` — join voice channels
+- `Speak` — stream audio in voice channels
+
+Optional: `Move Members` is only needed to join voice channels that have reached their user limit.
 
 ## How to run
 
@@ -60,8 +76,8 @@ The following table shows all available commands.
 | Command   | Description                                                                                           |
 |-----------|-------------------------------------------------------------------------------------------------------|
 | `!join`   | Join the voice channel of the user.                                                                   |
-| `!leave`  | Leave the voice channel of the user.                                                                  |
+| `!leave`  | Stop playback, clear the queue, and leave the voice channel.                                          |
 | `!pause`  | Pause the audio track which is currently playing.                                                     |
-| `!play`   | Add an audio track to the queue and start playing if it is empty.                                     |
+| `!play`   | Add an audio track or playlist to the queue and start playing if idle.                                |
 | `!resume` | Resume the audio track which is currently playing.                                                    |
 | `!skip`   | Skip the audio track which is currently playing and start playing the next if the queue is not empty. |

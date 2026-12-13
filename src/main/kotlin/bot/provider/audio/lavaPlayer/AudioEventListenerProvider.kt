@@ -1,11 +1,12 @@
 package bot.provider.audio.lavaPlayer
 
 import bot.eventListener.LavaPlayerAudioEventListener
+import java.util.concurrent.ConcurrentHashMap
 
 object AudioEventListenerProvider {
 
-    private val eventListeners = hashMapOf<Long, LavaPlayerAudioEventListener>()
+    private val eventListeners = ConcurrentHashMap<Long, LavaPlayerAudioEventListener>()
 
     fun getOrCreateInstance(guildId: Long): LavaPlayerAudioEventListener =
-        eventListeners.getOrPut(guildId) { LavaPlayerAudioEventListener(guildId) }
+        eventListeners.computeIfAbsent(guildId) { LavaPlayerAudioEventListener(guildId) }
 }

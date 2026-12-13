@@ -14,21 +14,25 @@ import net.dv8tion.jda.api.utils.cache.CacheFlag
 
 object JdaProvider {
 
-    private lateinit var jda: JDA
+    @Volatile
+    private var jda: JDA? = null
 
-    fun getOrCreateInstance(): JDA {
-        if (!JdaProvider::jda.isInitialized) {
-            jda = buildJda()
+    private val REQUIRED_INTENTS = setOf(
+        GatewayIntent.GUILD_MESSAGES,
+        GatewayIntent.MESSAGE_CONTENT,
+        GatewayIntent.GUILD_VOICE_STATES,
+    )
+
+    fun getOrCreateInstance(): JDA =
+        jda ?: synchronized(this) {
+            jda ?: buildJda().also { jda = it }
         }
-        return jda
-    }
 
     private fun buildJda(): JDA {
         val jda = JDABuilder
-            .create(ConfigurationService.getDiscordBotToken(), buildIntents())
-            .setMemberCachePolicy(MemberCachePolicy.ALL)
-            .enableIntents(GatewayIntent.MESSAGE_CONTENT)
-            .disableCache(CacheFlag.SCHEDULED_EVENTS)
+            .createLight(ConfigurationService.getDiscordBotToken(), REQUIRED_INTENTS)
+            .setMemberCachePolicy(MemberCachePolicy.VOICE)
+            .enableCache(CacheFlag.VOICE_STATE)
             .setAudioModuleConfig(
                 AudioModuleConfig().withDaveSessionFactory(
                     LDJDADaveSessionFactory(NativeDaveFactory())
@@ -40,14 +44,4 @@ object JdaProvider {
         jda.presence.activity = Activity.listening("your commands")
         return jda
     }
-
-    // TODO: Review which intents are really needed
-    private fun buildIntents() =
-        setOf(
-            GatewayIntent.GUILD_EXPRESSIONS,
-            GatewayIntent.GUILD_MEMBERS,
-            GatewayIntent.GUILD_MESSAGES,
-            GatewayIntent.GUILD_PRESENCES,
-            GatewayIntent.GUILD_VOICE_STATES,
-        )
 }

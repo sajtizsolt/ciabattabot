@@ -2,15 +2,23 @@ package bot.service.configuration
 
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.unmockkAll
+import io.mockk.verify
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 
 class ConfigurationServiceTest {
+
+    @AfterEach
+    fun tearDown() {
+        ConfigurationService.resetCache()
+        unmockkAll()
+    }
 
     @Test
     fun `when every mandatory environment variable is set, then no exception is thrown on validation`() {
@@ -49,7 +57,7 @@ class ConfigurationServiceTest {
     }
 
     @Test
-    fun `when discord bot command prefix is missing, then then the default value is returned by the getter`() {
+    fun `when discord bot command prefix is missing, then the default value is returned by the getter`() {
         // Given
         mockkObject(ConfigurationService)
         every { ConfigurationService.getEnvironmentVariable(ConfigurationService.DISCORD_BOT_COMMAND_PREFIX_VARIABLE_NAME) } returns null
@@ -59,6 +67,37 @@ class ConfigurationServiceTest {
 
         // Then
         assertEquals(ConfigurationService.DISCORD_BOT_COMMAND_PREFIX_DEFAULT_VALUE, discordBotCommandPrefix)
+    }
+
+    @Test
+    fun `when discord bot command prefix is blank, then the default value is returned by the getter`() {
+        // Given
+        mockkObject(ConfigurationService)
+        every { ConfigurationService.getEnvironmentVariable(ConfigurationService.DISCORD_BOT_COMMAND_PREFIX_VARIABLE_NAME) } returns "   "
+
+        // When
+        val discordBotCommandPrefix = ConfigurationService.getDiscordBotCommandPrefix()
+
+        // Then
+        assertEquals(ConfigurationService.DISCORD_BOT_COMMAND_PREFIX_DEFAULT_VALUE, discordBotCommandPrefix)
+    }
+
+    @Test
+    fun `when discord bot command prefix is read multiple times, then environment variable is only read once`() {
+        // Given
+        mockkObject(ConfigurationService)
+        every { ConfigurationService.getEnvironmentVariable(ConfigurationService.DISCORD_BOT_COMMAND_PREFIX_VARIABLE_NAME) } returns "?"
+
+        // When
+        val first = ConfigurationService.getDiscordBotCommandPrefix()
+        val second = ConfigurationService.getDiscordBotCommandPrefix()
+
+        // Then
+        assertEquals("?", first)
+        assertEquals("?", second)
+        verify(exactly = 1) {
+            ConfigurationService.getEnvironmentVariable(ConfigurationService.DISCORD_BOT_COMMAND_PREFIX_VARIABLE_NAME)
+        }
     }
 
     @Test

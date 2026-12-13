@@ -2,9 +2,9 @@ package bot.service.command
 
 import bot.extension.closeAudioConnection
 import bot.extension.openAudioConnection
-import bot.service.audio.AudioTrackQueue
 import bot.service.audio.GuildAudioPlayerService
 import bot.service.discord.ChannelService
+import bot.service.discord.GuildService
 import org.slf4j.LoggerFactory
 
 object CommandExecutorService {
@@ -20,13 +20,11 @@ object CommandExecutorService {
         voiceChannel.openAudioConnection()
     }
 
-    fun leaveVoiceChannel(guildId: Long, userId: Long) {
-        val voiceChannel = ChannelService.getVoiceChannelByGuildAndActiveUser(
-            guildId = guildId,
-            userId = userId,
-        )
-        LOGGER.info("Leaving voice channel with ID {}", voiceChannel.id)
-        voiceChannel.closeAudioConnection()
+    fun leaveVoiceChannel(guildId: Long) {
+        val guild = GuildService.getGuildById(guildId)
+        LOGGER.info("Leaving voice channel in guild with ID {}", guildId)
+        GuildAudioPlayerService.stopAndClearAudioTracks(guildId)
+        guild.closeAudioConnection()
     }
 
     fun pauseAudioTrack(guildId: Long) {
@@ -38,16 +36,12 @@ object CommandExecutorService {
 
     fun playAudioTrack(
         guildId: Long,
-        vararg audioTrackUri: String,
+        audioTrackUri: String,
     ) {
-        val urlOrSearchString = audioTrackUri.joinToString(" ")
-        LOGGER.info("Playing audio track {} for guild with ID {}", urlOrSearchString, guildId)
-        AudioTrackQueue.offer(
+        LOGGER.info("Playing audio track {} for guild with ID {}", audioTrackUri, guildId)
+        GuildAudioPlayerService.loadAndPlayAudioTrack(
             guildId = guildId,
-            url = urlOrSearchString,
-        )
-        GuildAudioPlayerService.playNextAudioTrack(
-            guildId = guildId,
+            identifier = audioTrackUri,
         )
     }
 

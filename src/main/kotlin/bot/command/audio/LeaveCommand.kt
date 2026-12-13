@@ -14,7 +14,6 @@ class LeaveCommand : Command() {
     override fun execute(textMessage: TextMessage) {
         CommandExecutorService.leaveVoiceChannel(
             guildId = textMessage.guildId,
-            userId = textMessage.authorId,
         )
     }
 }

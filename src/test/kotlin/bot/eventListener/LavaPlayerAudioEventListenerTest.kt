@@ -8,7 +8,9 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.unmockkAll
 import io.mockk.verify
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 
@@ -16,6 +18,11 @@ class LavaPlayerAudioEventListenerTest {
 
     private val guildId = 12345L
     private val listener = LavaPlayerAudioEventListener(guildId)
+
+    @AfterEach
+    fun tearDown() {
+        unmockkAll()
+    }
 
     @Test
     fun `when onTrackStart is called, then it executes without throwing`() {
@@ -29,7 +36,7 @@ class LavaPlayerAudioEventListenerTest {
     }
 
     @Test
-    fun `when onTrackEnd is called, then it plays next audio track`() {
+    fun `when onTrackEnd is called with FINISHED, then it plays next audio track`() {
         mockkObject(GuildAudioPlayerService)
         every { GuildAudioPlayerService.playNextAudioTrack(guildId) } returns Unit
 
@@ -40,6 +47,22 @@ class LavaPlayerAudioEventListenerTest {
         listener.onTrackEnd(player, track, AudioTrackEndReason.FINISHED)
 
         verify(exactly = 1) { GuildAudioPlayerService.playNextAudioTrack(guildId) }
+    }
+
+    @Test
+    fun `when onTrackEnd is called with non-continuable reason, then it does not play next audio track`() {
+        mockkObject(GuildAudioPlayerService)
+        every { GuildAudioPlayerService.playNextAudioTrack(guildId) } returns Unit
+
+        val player = mockk<AudioPlayer>()
+        val track = mockk<AudioTrack>()
+        every { track.identifier } returns "test-track-id"
+
+        listener.onTrackEnd(player, track, AudioTrackEndReason.STOPPED)
+        listener.onTrackEnd(player, track, AudioTrackEndReason.REPLACED)
+        listener.onTrackEnd(player, track, AudioTrackEndReason.CLEANUP)
+
+        verify(exactly = 0) { GuildAudioPlayerService.playNextAudioTrack(guildId) }
     }
 
     @Test

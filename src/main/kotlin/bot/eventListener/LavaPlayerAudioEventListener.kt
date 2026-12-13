@@ -27,8 +27,10 @@ class LavaPlayerAudioEventListener(
 
     override fun onTrackEnd(player: AudioPlayer?, track: AudioTrack?, endReason: AudioTrackEndReason?) {
         track?.let {
-            LOGGER.info("Player [guildId=$guildId] finished playing ${it.identifier}")
-            GuildAudioPlayerService.playNextAudioTrack(guildId)
+            LOGGER.info("Player [guildId={}] finished playing {} (reason={})", guildId, it.identifier, endReason)
+            if (endReason?.mayStartNext == true) {
+                GuildAudioPlayerService.playNextAudioTrack(guildId)
+            }
         }
     }
 

@@ -12,14 +12,17 @@ object DiscordEventHandlerService {
     private val LOGGER = LoggerFactory.getLogger(DiscordEventHandlerService::class.java)
 
     fun handleMessageReceivedEvent(event: MessageReceivedEvent) {
+        if (!event.isFromGuild) {
+            return
+        }
         LOGGER.debug("Message received from {}: {}", event.author.idLong, event.message.contentRaw)
         if (event.author.isBot) {
-            LOGGER.warn("Ignoring message from bot with id: {}", event.author.name)
+            LOGGER.warn("Ignoring message from bot with id: {}", event.author.idLong)
             return
         }
         val rawMessageContent = event.message.contentRaw
-        if (Constants.ZERO_WIDTH_SPACES.any { rawMessageContent.startsWith(it) }) {
-            LOGGER.warn("Ignoring message which starts width a zero width space character")
+        if (rawMessageContent.firstOrNull() in Constants.ZERO_WIDTH_SPACES) {
+            LOGGER.warn("Ignoring message which starts with a zero width space character")
             return
         }
         if (rawMessageContent.startsWith(ConfigurationService.getDiscordBotCommandPrefix())) {

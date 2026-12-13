@@ -5,7 +5,9 @@ ENV GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx2g"
 
 WORKDIR /app
 
-COPY . .
+COPY gradlew settings.gradle.kts build.gradle.kts ./
+COPY gradle ./gradle
+COPY src ./src
 
 RUN --mount=type=cache,target=/app/.gradle \
     ./gradlew shadowJar --no-daemon \

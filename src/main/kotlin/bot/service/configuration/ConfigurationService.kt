@@ -17,6 +17,9 @@ object ConfigurationService {
         DISCORD_BOT_TOKEN_VARIABLE_NAME,
     )
 
+    @Volatile
+    private var cachedCommandPrefix: String? = null
+
     fun validateEnvironmentVariables() {
         val missingMandatoryVariables = MANDATORY_VARIABLES.filter { getEnvironmentVariable(it).isNullOrBlank() }
         if (missingMandatoryVariables.isNotEmpty()) {
@@ -25,7 +28,15 @@ object ConfigurationService {
     }
 
     fun getDiscordBotCommandPrefix(): String =
-        getEnvironmentVariable(DISCORD_BOT_COMMAND_PREFIX_VARIABLE_NAME) ?: DISCORD_BOT_COMMAND_PREFIX_DEFAULT_VALUE
+        cachedCommandPrefix ?: (
+            getEnvironmentVariable(DISCORD_BOT_COMMAND_PREFIX_VARIABLE_NAME)
+                ?.takeIf { it.isNotBlank() }
+                ?: DISCORD_BOT_COMMAND_PREFIX_DEFAULT_VALUE
+            ).also { cachedCommandPrefix = it }
+
+    internal fun resetCache() {
+        cachedCommandPrefix = null
+    }
 
     fun getDiscordBotToken(): String =
         getValueOrThrowException(DISCORD_BOT_TOKEN_VARIABLE_NAME)

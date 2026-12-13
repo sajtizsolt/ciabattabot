@@ -12,13 +12,17 @@ class PlayCommand : Command() {
     )
 
     override fun execute(textMessage: TextMessage) {
+        val audioTrackUri = textMessage.rawContent.substringAfter(' ', "").trim()
+        if (audioTrackUri.isEmpty()) {
+            return
+        }
         CommandExecutorService.joinVoiceChannel(
             guildId = textMessage.guildId,
             userId = textMessage.authorId,
         )
         CommandExecutorService.playAudioTrack(
             guildId = textMessage.guildId,
-            audioTrackUri = textMessage.rawContent.split(" ").drop(1).toTypedArray(),
+            audioTrackUri = audioTrackUri,
         )
     }
 }

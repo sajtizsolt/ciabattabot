@@ -19,31 +19,32 @@ import org.slf4j.LoggerFactory
 object AudioPlayerManagerProvider {
 
     private val LOGGER = LoggerFactory.getLogger(AudioPlayerManagerProvider::class.java)
-    private lateinit var audioPlayerManager: AudioPlayerManager
+    @Volatile
+    private var audioPlayerManager: AudioPlayerManager? = null
 
     private class AndroidClient(options: ClientOptions = ClientOptions.DEFAULT) : Android(options, false)
 
-    fun getOrCreateInstance(): AudioPlayerManager {
-        if (!AudioPlayerManagerProvider::audioPlayerManager.isInitialized) {
-            initializeAudioPlayerManager()
+    fun getOrCreateInstance(): AudioPlayerManager =
+        audioPlayerManager ?: synchronized(this) {
+            audioPlayerManager ?: initializeAudioPlayerManager().also { audioPlayerManager = it }
         }
-        return audioPlayerManager
-    }
 
-    private fun initializeAudioPlayerManager() {
-        audioPlayerManager = DefaultAudioPlayerManager()
+    private fun initializeAudioPlayerManager(): AudioPlayerManager {
+        val manager = DefaultAudioPlayerManager()
 
         // TODO: Move this to configuration
-        audioPlayerManager.configuration.opusEncodingQuality = 10
+        manager.configuration.opusEncodingQuality = 10
         // TODO: Move this to configuration
-        audioPlayerManager.configuration.resamplingQuality = AudioConfiguration.ResamplingQuality.HIGH
+        manager.configuration.resamplingQuality = AudioConfiguration.ResamplingQuality.MEDIUM
 
-        configureYouTubeSourceManager(audioPlayerManager)
+        configureYouTubeSourceManager(manager)
 
+        @Suppress("DEPRECATION")
         AudioSourceManagers.registerRemoteSources(
-            audioPlayerManager,
+            manager,
             com.sedmelluq.discord.lavaplayer.source.youtube.YoutubeAudioSourceManager::class.java,
         )
+        return manager
     }
 
     private fun configureYouTubeSourceManager(playerManager: AudioPlayerManager) {

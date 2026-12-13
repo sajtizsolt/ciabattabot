@@ -16,12 +16,13 @@ class GuildAudioPlayer(
         LOGGER.info("Player is paused")
     }
 
-    fun playAudioTrack(track: AudioTrack) {
-        if (audioPlayer.startTrack(track, true)) {
+    fun startTrack(track: AudioTrack, noInterrupt: Boolean = true): Boolean {
+        val started = audioPlayer.startTrack(track, noInterrupt)
+        if (started) {
+            audioPlayer.isPaused = false
             LOGGER.info("Playing audio track: {}", track.identifier)
-        } else {
-            LOGGER.error("Failed to play audio track: {}", track.identifier)
         }
+        return started
     }
 
     fun resumeAudioTrack() {
@@ -30,6 +31,7 @@ class GuildAudioPlayer(
     }
 
     fun stopAudioTrack() {
+        audioPlayer.isPaused = false
         audioPlayer.stopTrack()
         LOGGER.info("Player is stopped")
     }
