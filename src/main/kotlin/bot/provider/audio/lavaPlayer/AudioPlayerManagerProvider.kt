@@ -4,11 +4,10 @@ import bot.service.configuration.ConfigurationService
 import com.sedmelluq.discord.lavaplayer.player.AudioConfiguration
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager
 import com.sedmelluq.discord.lavaplayer.player.DefaultAudioPlayerManager
-import com.sedmelluq.discord.lavaplayer.source.AudioSourceManagers
+import com.sedmelluq.discord.lavaplayer.source.soundcloud.SoundCloudAudioSourceManager
 import dev.lavalink.youtube.YoutubeAudioSourceManager
-import dev.lavalink.youtube.clients.Android
 import dev.lavalink.youtube.clients.AndroidVr
-import dev.lavalink.youtube.clients.ClientOptions
+import dev.lavalink.youtube.clients.Ios
 import dev.lavalink.youtube.clients.Music
 import dev.lavalink.youtube.clients.Tv
 import dev.lavalink.youtube.clients.Web
@@ -22,7 +21,9 @@ object AudioPlayerManagerProvider {
     @Volatile
     private var audioPlayerManager: AudioPlayerManager? = null
 
-    private class AndroidClient(options: ClientOptions = ClientOptions.DEFAULT) : Android(options, false)
+    private class IosClient : Ios() {
+        override fun getPlayerParams(): String = WEB_PLAYER_PARAMS
+    }
 
     fun getOrCreateInstance(): AudioPlayerManager =
         audioPlayerManager ?: synchronized(this) {
@@ -38,12 +39,7 @@ object AudioPlayerManagerProvider {
         manager.configuration.resamplingQuality = AudioConfiguration.ResamplingQuality.MEDIUM
 
         configureYouTubeSourceManager(manager)
-
-        @Suppress("DEPRECATION")
-        AudioSourceManagers.registerRemoteSources(
-            manager,
-            com.sedmelluq.discord.lavaplayer.source.youtube.YoutubeAudioSourceManager::class.java,
-        )
+        manager.registerSourceManager(SoundCloudAudioSourceManager.createDefault())
         return manager
     }
 
@@ -51,17 +47,27 @@ object AudioPlayerManagerProvider {
         val oauthRefreshToken = ConfigurationService.getYoutubeOauthRefreshToken()
         val oauthEnabled = ConfigurationService.isYoutubeOauthEnabled() || !oauthRefreshToken.isNullOrBlank()
 
-        val androidVersion = "21.02.35"
-        Android.BASE_CONFIG
-            .withUserAgent("com.google.android.youtube/$androidVersion (Linux; U; Android ${Android.ANDROID_VERSION.osVersion}) gzip")
-            .withClientField("clientVersion", androidVersion)
+        val androidVrVersion = "1.64.34"
+        AndroidVr.BASE_CONFIG
+            .withUserAgent("com.google.android.apps.youtube.vr.pico/$androidVrVersion (Linux; U; Android 10; en_US; A8110 Build/5.13.7) gzip")
+            .withClientField("clientVersion", androidVrVersion)
+            .withClientField("androidSdkVersion", 29)
+            .withClientField("deviceMake", "Pico")
+            .withClientField("deviceModel", "A8110")
+            .withClientField("osName", "Android")
+            .withClientField("osVersion", "10")
+
+        val iosVersion = "21.32.4"
+        Ios.BASE_CONFIG
+            .withUserAgent("com.google.ios.youtube/$iosVersion (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)")
+            .withClientField("clientVersion", iosVersion)
 
         Tv.BASE_CONFIG.withUserAgent("Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15")
 
         val clients = if (oauthEnabled) {
-            arrayOf<Client>(Music(), AndroidClient(), Tv(), AndroidVr(), WebEmbedded(), Web())
+            arrayOf<Client>(Music(), AndroidVr(), IosClient(), Tv(), WebEmbedded(), Web())
         } else {
-            arrayOf<Client>(Music(), AndroidClient(), AndroidVr(), WebEmbedded(), Web())
+            arrayOf<Client>(Music(), AndroidVr(), IosClient(), WebEmbedded(), Web())
         }
 
         val youtubeAudioSourceManager = YoutubeAudioSourceManager(*clients)

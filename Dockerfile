@@ -15,6 +15,8 @@ RUN --mount=type=cache,target=/app/.gradle \
 
 FROM eclipse-temurin:25-jre
 
-COPY --from=builder /app/build/libs/CiabattaBot-all.jar /CiabattaBot-all.jar
+COPY --chmod=0444 --from=builder /app/build/libs/CiabattaBot-all.jar /CiabattaBot-all.jar
+
+USER 65534:65534
 
 ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} --enable-native-access=ALL-UNNAMED -jar /CiabattaBot-all.jar"]
